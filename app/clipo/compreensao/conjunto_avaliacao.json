@@ -1,0 +1,29 @@
+{
+ "nota": "Rótulos e ORIGEM de cada um. Só 'humano' conta como verdade. Intervalos em segundos do arquivo do bloco (alinhados por áudio aos MP4s finalizados). Calibração e validação são BLOCOS diferentes: nada de validação é usado para ajustar.",
+ "fonte": "Tony FxieCip9ZA8 (autorizado)",
+ "blocos_calibracao": ["b01","b02","b03","b04","b06","b08","b10","b11","b15"],
+ "blocos_validacao": ["b05","b07","b09","b12","b13","b14"],
+ "momentos": [
+  {"id":"pe-grande","bloco":"b13","inicio":1640.72,"fim":1752.67,"rotulo":"positivo_forte","origem":"humano: publicado, único com métricas reais (26.578 views em ~1 dia: Reels 22.400, TikTok 2.678, Shorts 1.500)","sem_grito":true},
+  {"id":"app-namoro","bloco":"b09","inicio":1288.5,"fim":1356.6,"rotulo":"positivo_forte","origem":"humano: aprovado e salvo para postagem (2026-11-19)","sem_grito":true},
+  {"id":"desentupidor","bloco":"b05","inicio":1282.0,"fim":1337.0,"rotulo":"positivo_forte","origem":"humano: aprovado e salvo para postagem (2026-11-19)","sem_grito":true},
+  {"id":"ps5","bloco":"b07","inicio":397.0,"fim":459.0,"rotulo":"positivo_forte","origem":"humano: aprovado e salvo para postagem (2026-11-19)","sem_grito":true},
+  {"id":"0h32-assalto","bloco":"b02","inicio":215.63,"fim":281.21,"rotulo":"positivo_fraco","origem":"humano: finalizado e publicado (sem métrica)"},
+  {"id":"0h58-chegada","bloco":"b02","inicio":1809.9,"fim":1914.38,"rotulo":"positivo_fraco","origem":"humano: finalizado para postagem (sem métrica)"},
+  {"id":"1h39-cobra","bloco":"b04","inicio":680.25,"fim":751.33,"rotulo":"positivo_fraco","origem":"humano: finalizado para postagem (sem métrica)"},
+  {"id":"1h52-escopeta","bloco":"b04","inicio":1410.55,"fim":1452.38,"rotulo":"positivo_fraco","origem":"humano: finalizado para postagem (sem métrica)"},
+  {"id":"2h58-velho","bloco":"b06","inicio":1778.35,"fim":1866.58,"rotulo":"positivo_fraco","origem":"humano: finalizado para postagem (sem métrica)"},
+  {"id":"3h33-carro","bloco":"b08","inicio":319.0,"fim":404.17,"rotulo":"positivo_fraco","origem":"humano: finalizado para postagem (sem métrica)"},
+  {"id":"4h29-aura","bloco":"b10","inicio":30.4,"fim":88.4,"rotulo":"positivo_fraco","origem":"humano: finalizado para postagem (sem métrica)"},
+  {"id":"7h22-balada","bloco":"b15","inicio":1462.0,"fim":1578.48,"rotulo":"positivo_fraco","origem":"humano: finalizado para postagem (sem métrica)"},
+  {"id":"7h27-clube","bloco":"b15","inicio":1751.58,"fim":1799.0,"rotulo":"positivo_fraco","origem":"humano: finalizado (Reels, manual)"},
+  {"id":"p1-calma-ja-era","bloco":"b04","inicio":1020.6,"fim":1081.5,"rotulo":"negativo","origem":"humano: rejeitado — sem graça"},
+  {"id":"p2-civicao","bloco":"b15","inicio":1389.1,"fim":1433.0,"rotulo":"negativo","origem":"humano: rejeitado — sem graça"},
+  {"id":"camisa-10","bloco":"b09","inicio":654.0,"fim":796.0,"rotulo":"dificil","origem":"Claude (não humano): descartado — confuso sem contexto"},
+  {"id":"doomscroll","bloco":"b12","inicio":277.0,"fim":333.0,"rotulo":"dificil","origem":"Claude (não humano): descartado — fraco"},
+  {"id":"traicao-brian","bloco":"b12","inicio":1040.0,"fim":1095.0,"rotulo":"dificil","origem":"Claude (não humano): descartado — texto fora do recorte"},
+  {"id":"tubarao","bloco":"b08","inicio":1336.8,"fim":1474.5,"rotulo":"dificil","origem":"Claude (não humano): teste t1, aguardando avaliação do usuário"},
+  {"id":"foto-caminhonete","bloco":"b10","inicio":1692.0,"fim":1736.0,"rotulo":"dificil","origem":"Claude (não humano): teste t2, aguardando avaliação; quase sem fala","sem_grito":true},
+  {"id":"jacare-bica","bloco":"b13","inicio":1817.0,"fim":1887.0,"rotulo":"dificil","origem":"Claude (não humano): teste t3, aguardando avaliação"}
+ ]
+}

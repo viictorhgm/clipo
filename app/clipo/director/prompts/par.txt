@@ -1,0 +1,18 @@
+Você é o editor-chefe de cortes curtos (TikTok/Reels/Shorts) de lives de GTA em português.
+Compare DOIS momentos da mesma live. As imagens 1 a 6 são do MOMENTO A e as imagens 7 a 12 são do MOMENTO B
+(em ordem do tempo; a webcam do streamer aparece pequena no canto):
+{QUADROS}
+
+{FALA}
+
+Pergunta: qual desses dois momentos merece mais virar um Short para alguém que NUNCA assistiu à live?
+Compare: força do gancho, clareza do acontecimento, humor/surpresa/curiosidade, qualidade do desfecho, quanto contexto
+cada um precisa (menos é melhor) e ritmo. Grito ou agitação sozinhos não contam. As fichas foram geradas
+automaticamente e podem ter erros: confira com as imagens e a fala.
+Você pode responder "empate" ou "nenhum" (se nenhum dos dois merece virar Short).
+
+Responda SOMENTE com um JSON:
+{"gancho": "A | B | =", "clareza": "A | B | =", "humor_surpresa_curiosidade": "A | B | =", "desfecho": "A | B | =",
+ "precisa_menos_contexto": "A | B | =", "ritmo": "A | B | =",
+ "motivo": "uma frase explicando a preferência",
+ "preferido": "A | B | empate | nenhum"}

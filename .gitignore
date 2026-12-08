@@ -1,0 +1,30 @@
+# Ambientes, modelos e cache local
+/.clipo/
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.egg-info/
+node_modules/
+.DS_Store
+/.vscode/
+
+# Credenciais e configurações locais
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Mídia de produção e dados locais
+/01_Lives/
+/02_Cortes_IA/
+/03_Para_Editar/
+/04_Finalizados/
+/PRODUCAO_RECENTE/
+/memoria/
+/app/editor-remotion/public/audio/
+/app/editor-remotion/public/midia/
+/app/editor-remotion/public/voz/

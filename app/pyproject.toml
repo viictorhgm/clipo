@@ -1,0 +1,29 @@
+[project]
+name = "clipo"
+version = "0.1.0"
+description = "CLIPØ — motor de análise de lives e vídeos autorizados"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "numpy>=1.26,<3",
+  # opencv-python (não -headless): o scenedetect já exige este pacote e os dois juntos conflitam.
+  # <5: o OpenCV 5 removeu o CascadeClassifier (detector de rostos Haar) do pacote principal.
+  "opencv-python>=4.10,<5",
+  "scenedetect>=0.6.4",
+  "librosa>=0.10.2",
+  "soundfile>=0.12",
+  "mlx-whisper>=0.4.1",
+  "yt-dlp>=2025.1.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+clipo = "clipo.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["clipo*"]
