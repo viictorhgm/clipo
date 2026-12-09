@@ -6,8 +6,8 @@ Painel local para gerar cortes verticais (webcam em cima, gameplay embaixo) de l
 
 ## Regras do usuário (obrigatórias)
 - Ao concluir cada mudança de código, revisar o diff, rodar as verificações pertinentes e criar um commit com uma mensagem clara. Incluir apenas os arquivos da mudança.
-- Com o remoto privado `origin` configurado, enviar cada commit concluído para `main` com `git push origin main`. Se o remoto estiver ausente ou o push falhar, informar o usuário. Nunca usar push forçado.
-- Manter credenciais, ambientes locais, cache e mídia de produção fora do Git. Push de código no repositório privado é distinto da publicação de vídeos, que segue a regra abaixo.
+- Com o remoto `origin` configurado, enviar cada commit concluído para `main` com `git push origin main`. Se o remoto estiver ausente ou o push falhar, informar o usuário. Nunca usar push forçado.
+- Manter credenciais, ambientes locais, cache e mídia de produção fora do Git. O repositório de código é público por escolha do usuário. A publicação de vídeos segue a regra abaixo.
 - Responder sempre em **português do Brasil**.
 - **Nunca publicar** nada automaticamente; o usuário posta manualmente.
   (Módulo de publicação no YouTube preparado em 2026-11-18, mas SÓ envia/agenda com confirmação explícita do
