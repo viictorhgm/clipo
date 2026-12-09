@@ -44,6 +44,9 @@ PASTA_CRIADOR = {
     "kosky-": "Kosky",
     "blackoutz-": "BlackoutZ",
 }
+# compilações autorizadas com VÁRIOS criadores: pasta → id em criadores.json["criadores"]["_fontes_compilacao"];
+# o criador de cada trecho vem do próprio clipe ("criador") e também precisa estar autorizado (CLIPØ Stories)
+COMPILACOES = {"snakegta6-": "WfaH3xD1lSY"}
 
 
 def posicao_marca(w: int, h: int) -> tuple[int, int, int]:
@@ -102,6 +105,35 @@ def checar_marca(video: Path, x, y, l, recortar: bool = False, opacidade: float 
               falhas_exemplo=r["falhas_exemplo"]),
         _item("marca_dupla", not d["duplicada"], ocorrencias=d["ocorrencias"]),
     ]
+
+
+def checar_marca_rosto(video: Path, x: int, y: int, l: int, fps: float = 2.0, max_frac: float = 0.02) -> dict:
+    """A marca d'água nunca pode cobrir o rosto do streamer (erro real do 1º teste do layout 'webcam grande': o rosto
+    grande no meio da tela ficava sob a marca). Procura rostos GRANDES (≥120 px, tamanho de webcam ampliada — rosto
+    pequeno de personagem do jogo não conta) numa faixa larga em volta da marca, a 2 qps; reprova se > 2% das amostras
+    tiverem rosto encostando na marca."""
+    from .video_signals import _detect_faces, _face_detector
+    h = int(l * 0.45)
+    zx, zy, zw, zh = 0, max(0, y - 420), 1080, 840
+    esc = 0.5
+    sw, sh = int(zw * esc), int(zh * esc)
+    raw = subprocess.run([bin_path("ffmpeg"), "-v", "error", "-i", str(video), "-vf",
+                          f"fps={fps},crop={zw}:{zh}:{zx}:{zy},scale={sw}:{sh},format=gray", "-f", "rawvideo", "-"],
+                         capture_output=True).stdout
+    n = len(raw) // (sw * sh)
+    front, prof = _face_detector()
+    ruins = []
+    for i in range(n):
+        g = np.frombuffer(raw[i * sw * sh:(i + 1) * sw * sh], np.uint8).reshape(sh, sw)
+        for fx, fy, fw, fh in _detect_faces(g, front, prof):
+            ax, ay, aw, ah = fx * zw + zx, fy * zh + zy, fw * zw, fh * zh
+            if aw >= 120 and ax < x + l - 20 and ax + aw > x + 20 and y - 40 < ay + ah / 2 < y + h + ah / 2:
+                ruins.append(round(i / fps, 1))
+                break
+    # erro real = rosto PERSISTENTE sob a marca (≥ 2 amostras seguidas = ≥ 1 s); amostra isolada = rosto do jogo/outdoor
+    seguidos = [t for t in ruins if round(t + 1 / fps, 1) in ruins or round(t - 1 / fps, 1) in ruins]
+    return _item("marca_rosto", not seguidos, amostras=n, com_rosto_sob_marca=len(ruins), persistentes_s=seguidos[:12],
+                 regra="marca d'água nunca sobre o rosto do streamer (rosto ≥120 px sob a marca por ≥1 s reprova)")
 
 
 def checar_pretas(video: Path, permitidas: list[tuple[float, float]] = ()) -> dict:
@@ -205,6 +237,10 @@ def checar_voz(dados: dict | None, mom: np.ndarray, ouvido: dict | None = None, 
         nivel = float(np.median(sel)) if len(sel) else None
         sobre = [round(max(a, c0), 2) for c0, c1 in clipes if a < c1 - 0.05 and c0 + 0.05 < b]
         hip = " ".join(w for w, t in palavras if a - 0.3 <= t <= b + 0.3)
+        # nomes próprios que a transcrição escreve diferente ("Cellbit" → "Selbit"): o roteiro declara as grafias
+        for certo, variantes in (dados.get("aliases_pronuncia") or {}).items():
+            for v in variantes:
+                hip = re.sub(rf"\b{re.escape(v)}\b", certo, hip, flags=re.I)
         erro = _wer(_palavras(fl.get("texto", "")), _palavras(hip)) if ouvido is not None and fl.get("texto") else None
         # termos que NÃO podem sair errados mesmo com erro geral baixo (medido: "GTA" → "Geta"/"Reta")
         faltando = [w for w in TERMOS_CRITICOS if ouvido is not None and w in _palavras(fl.get("texto", ""))
@@ -321,7 +357,8 @@ def fontes(dados: dict) -> list[dict]:
         for cl, teaser in clips:
             trs = cl.get("trechos_abs") or [[a, b] for a, b in cl.get("trechos", [])]
             for a, b in trs:
-                out.append({"id": cl.get("id"), "fonte": cl.get("fonte", ""), "a": _hms(a), "b": _hms(b), "teaser": teaser})
+                out.append({"id": cl.get("id"), "fonte": cl.get("fonte", ""), "a": _hms(a), "b": _hms(b),
+                            "teaser": teaser or bool(cl.get("repeticao")), "criador": cl.get("criador")})
     return out
 
 
@@ -344,12 +381,24 @@ def checar_duplicados(dados: dict | None, outros: list[dict] = ()) -> dict:
 def checar_direitos(dados: dict | None) -> dict:
     if not dados:
         return _item("direitos", False, nota="sem roteiro não há como provar a origem do material → bloqueado")
-    cad = json.loads((ROOT / "memoria/criadores.json").read_text())["criadores"]
+    trechos = fontes(dados)
+    if not trechos:
+        return _item("direitos", True, fontes=[])
+    cadastro = ROOT / "memoria/criadores.json"
+    if not cadastro.is_file():
+        return _item("direitos", False, nota="cadastro local de criadores indisponível", fontes=[])
+    cad = json.loads(cadastro.read_text())["criadores"]
     det, ok = [], True
-    for u in fontes(dados):
+    for u in trechos:
         pasta = Path(u["fonte"]).parts[1] if len(Path(u["fonte"]).parts) > 1 else u["fonte"]
         nome = next((n for p, n in PASTA_CRIADOR.items() if pasta.startswith(p)), None)
-        aut = bool(nome and cad.get(nome, {}).get("autorizado"))
+        comp = next((i for p, i in COMPILACOES.items() if pasta.startswith(p)), None)
+        comp_ok = bool(comp and cad.get("_fontes_compilacao", {}).get(comp, {}).get("autorizado"))
+        if nome is None and comp_ok:
+            nome = u.get("criador")
+        # usuário autorizou TODOS os streamers da compilação: sem nome confirmado ainda, vale a autorização da fonte
+        aut = bool(nome and cad.get(nome, {}).get("autorizado")) or (comp_ok and not u.get("criador"))
+        nome = nome or ("não identificado (autorizado pela compilação)" if comp_ok else None)
         ok &= aut
         det.append({"id": u["id"], "pasta": pasta, "criador": nome, "autorizado": aut})
     unicos = {d["id"]: d for d in det}
@@ -366,6 +415,7 @@ def controlar(video: Path, dados_json: Path | None = None, legendas: bool = True
     x, y, l = posicao or posicao_marca(v["width"], v["height"])
     itens = [checar_formato(info, larg, alt, dados["fps"] if dados else 60.0), checar_duracao(info, dados)]
     itens += checar_marca(video, x, y, l, **(marca_cfg or {}))
+    itens.append(checar_marca_rosto(video, x, y, l))
     itens.append(checar_pretas(video))
     au, mom = checar_audio(video)
     ouvido = ouvir(video) if dados and legendas and (dados.get("falas") or legendas_esperadas(dados)) else None
@@ -386,7 +436,7 @@ def resumo(r: dict) -> str:
     for i in r["itens"]:
         extra = {k: v for k, v in i.items() if k not in ("nome", "ok", "falas", "fontes", "falhas_exemplo", "regra",
                                                           "esperado", "ocorrencias")}
-        linhas.append(f"  {'✔' if i['ok'] else '✘'} {i['nome']:<11} {json.dumps(extra, ensure_ascii=False)}")
+        linhas.append(f"  {'✔' if i['ok'] else '✘'} {i['nome']:<11} {json.dumps(extra, ensure_ascii=False, default=lambda o: o.item() if hasattr(o, "item") else str(o))}")
     return "\n".join(linhas)
 
 
@@ -401,7 +451,7 @@ def main(argv=None):
     r = controlar(a.video, a.dados, not a.sem_legendas, a.outros)
     print(resumo(r))
     if a.json:
-        a.json.write_text(json.dumps(r, ensure_ascii=False, indent=2))
+        a.json.write_text(json.dumps(r, ensure_ascii=False, indent=2, default=lambda o: o.item() if hasattr(o, "item") else str(o)))
     raise SystemExit(0 if r["aprovado"] else 1)
 
 

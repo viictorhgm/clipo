@@ -195,3 +195,12 @@ Otimizações: Whisper via MLX, decodificação VideoToolbox, quadros 320 px/4 f
   “chat”/“mapa” soltos NÃO são operacionais (desfecho do corte 04). Prévias leves 540p em
   `PRODUCAO_RECENTE/…/refino-previas/` (REFINO.md): 01 −4,1 s, 02 mantido, 03 −3,5 s, 04 −7,1 s (só cortes internos)
   — **AGUARDANDO o usuário**. Render final exige acrescentar cortes internos em `entrega_classica` (arquivos novos).
+- **2026-12-09 — CLIPØ STORIES** (modo separado; v4 intocado). Código: `app/clipo/stories/` (preparar, sons sintetizados,
+  narracao, rastreio da webcam por rosto) + `app/editor-remotion/src/stories/` (Story.tsx). Skills do projeto em
+  `.claude/skills/`: clipo-identidade, clipo-stories (com tabela de erros→soluções), clipo-voz, clipo-engajamento,
+  remotion-motion-graphics (haidrrrry, MIT) e remotion-best-practices (oficial). Fonte: compilação SnaKe GTA 6
+  `WfaH3xD1lSY` em `01_Lives/snakegta6-…` — usuário autorizou TODOS os streamers dela (criadores.json `_fontes_compilacao`).
+  Edição do 1º Stories (Cellbit) APROVADA; voz provisória (Edge Brian) REJEITADA → narração definitiva aguarda chave
+  ElevenLabs/OpenAI no Keychain (`clipo-elevenlabs` / `clipo-openai`). Entregas em `04_Finalizados/Stories/2026-12-09-…/`
+  (LEIA-ME_POSTAGEM.md; streamers A/B/C/D a confirmar em `_conferir_streamers.jpg`). QC novo `marca_rosto` + pico adaptativo
+  na entrega. Métricas reais (quando houver) em `memoria/metricas_publicadas.json`. 151 testes.

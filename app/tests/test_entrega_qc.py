@@ -86,7 +86,11 @@ def _dados(*clipes, falas=()):
     return {"id": "t", "fps": 60, "largura": W, "altura": H, "duracao": t, "cenas": cenas, "falas": list(falas)}
 
 
-def test_direitos_bloqueia_fonte_sem_autorizacao():
+def test_direitos_bloqueia_fonte_sem_autorizacao(tmp_path, monkeypatch):
+    memoria = tmp_path / "memoria"
+    memoria.mkdir()
+    (memoria / "criadores.json").write_text('{"criadores":{"Tonyboy":{"autorizado":true}}}')
+    monkeypatch.setattr(qualidade, "ROOT", tmp_path)
     ok = _dados(("x", "01_Lives/tony-FxieCip9ZA8-2026-11-18/b.mp4", "1h00:00", "1h00:10"))
     ruim = _dados(("y", "01_Lives/paitambemjoga-1CU9Q4qchRg-2026-11-19/c.mp4", "0h01:00", "0h01:10"))
     assert qualidade.checar_direitos(ok)["ok"]

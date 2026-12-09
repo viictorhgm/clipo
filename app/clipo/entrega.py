@@ -37,6 +37,11 @@ QC_DIR = ROOT / ".clipo/qc"
 MARCA_OFICIAL = ROOT / "05_Identidade/marca-dagua.png"
 
 
+def _json_np(o):
+    """numpy (bool_, float32…) → tipos nativos no relatório do QC."""
+    return o.item() if hasattr(o, "item") else str(o)
+
+
 def marca_para(largura: int) -> Path:
     """Cópia redimensionada (2× a largura de uso, para o lanczos final) do PNG oficial; o original só é lido."""
     destino = CACHE_DIR / "marca" / f"clipo-marca-{largura * 2}.png"
@@ -59,7 +64,7 @@ def render_limpo(composicao: str, concorrencia: int | None = None) -> Path:
 
 
 def normalizar_audio(entrada: Path, saida_wav: Path, ss: float | None = None, t: float | None = None,
-                     alvo: float = -14.0) -> float:
+                     alvo: float = -14.0, teto_db: float = -2.5) -> float:
     """Ganho LINEAR medido + limitador de pico 4× a −2,5 dB (não o loudnorm: com LRA alto ele cai no modo dinâmico
     e estoura nos primeiros ms — medido +2,7 dBTP). Iterativo: quando efeitos do jogo ficam muito acima da fala o
     limitador "come" volume (medido −16,7 LUFS) → mede de novo e compensa até ±0,4 LU (máx. 4 passadas)."""
@@ -74,7 +79,7 @@ def normalizar_audio(entrada: Path, saida_wav: Path, ss: float | None = None, t:
     i_out = None
     for _ in range(4):
         ln = (f"volume={ganho:.2f}dB,aresample=192000,"
-              f"alimiter=limit={10 ** (-2.5 / 20):.4f}:attack=1:release=60:level=false,aresample=48000")
+              f"alimiter=limit={10 ** (teto_db / 20):.4f}:attack=1:release=60:level=false,aresample=48000")
         subprocess.run([ff, "-v", "error", "-y", "-i", str(base), "-af", ln, "-c:a", "pcm_s24le", str(saida_wav)],
                        check=True)
         i_out = qualidade._ebur128(saida_wav)[0]["I"]
@@ -85,12 +90,12 @@ def normalizar_audio(entrada: Path, saida_wav: Path, ss: float | None = None, t:
     return i_out
 
 
-def aplicar_marca(limpo: Path, saida: Path, x: int, y: int, l: int, fps: int = 60):
+def aplicar_marca(limpo: Path, saida: Path, x: int, y: int, l: int, fps: int = 60, teto_db: float = -2.5):
     ff = bin_path("ffmpeg")
     # Ganho LINEAR medido (não o loudnorm: com LRA de entrada > alvo ele cai no modo dinâmico e estoura nos
     # primeiros ms — medido: +2,7 dBTP). Depois, limitador de pico com sobreamostragem 4× (≈ pico real) a −2,5 dB.
     audio = TEMP / f"{Path(saida).stem}-audio.wav"
-    normalizar_audio(Path(limpo), audio)
+    normalizar_audio(Path(limpo), audio, teto_db=teto_db)
     # overlay sem enable/fade → presente em todo quadro; eof_action=repeat garante a marca até o último quadro
     subprocess.run([ff, "-v", "error", "-i", str(limpo), "-i", str(audio), "-loop", "1", "-i", str(marca_para(l)),
                     "-filter_complex",
@@ -126,12 +131,23 @@ def entregar(saida: Path, dados_json: Path | None = None, composicao: str | None
     if tmp.exists():
         tmp.unlink()  # sobra de tentativa anterior dentro do cache (nunca um arquivo do usuário)
     aplicar_marca(limpo, tmp, x, y, l)
+    # Fala já estourada na fonte (onda cortada) faz o AAC passar do pico mesmo com limitador (medido +0,5 dBTP no
+    # Pé Grande): mede o arquivo final e, se passar de −1 dBTP, refaz com teto mais baixo (até 3 tentativas).
+    teto = -2.5
+    for _ in range(3):
+        pico = qualidade.checar_audio(tmp)[0].get("pico_real_dbtp")
+        if pico is None or pico <= -1.2:
+            break
+        teto -= (pico + 1.4)
+        print(f"pico real {pico:+.1f} dBTP > −1 → refazendo com teto {teto:.1f} dB")
+        tmp.unlink()
+        aplicar_marca(limpo, tmp, x, y, l, teto_db=teto)
 
     rel = qualidade.controlar(tmp, dados_json, legendas, outros, (x, y, l))
     rel.update({"limpo": str(limpo), "saida": str(saida)})
     QC_DIR.mkdir(parents=True, exist_ok=True)
     qc = QC_DIR / f"{saida.stem}-{time.strftime('%Y%m%d-%H%M%S')}.json"
-    qc.write_text(json.dumps(rel, ensure_ascii=False, indent=2))
+    qc.write_text(json.dumps(rel, ensure_ascii=False, indent=2, default=_json_np))
     print(qualidade.resumo(rel))
     print(f"relatório: {qc}")
     if not rel["aprovado"]:

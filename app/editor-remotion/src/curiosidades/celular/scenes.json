@@ -1,0 +1,12 @@
+[
+  {"title":"O CELULAR\nQUEBROU O CHÃO","label":"GTA VI • RECONSTITUIÇÃO","mode":"fall","seconds":6,"text":"No GTA seis, até o celular te jogava pra fora do mapa. E isso entrou nas notas oficiais."},
+  {"title":"8 DE DEZEMBRO","label":"ROCKSTAR GAMES • NOTAS DA ATUALIZAÇÃO","mode":"patch","seconds":6,"text":"Na atualização de oito de dezembro, a Rockstar descreveu um bug bizarro: o personagem podia atravessar o mapa usando o celular."},
+  {"title":"PRA ONDE FOI\nO CHÃO?","label":"BUG DO CELULAR • ILUSTRAÇÃO","mode":"split","seconds":6,"text":"Imagina a cena. Você pega o telefone e, de repente, o seu problema é descobrir onde foi parar o chão."},
+  {"title":"CADÊ O\nPERSONAGEM?","label":"ERRO VISUAL • ILUSTRAÇÃO","mode":"ghost","seconds":6,"text":"E o celular era só o começo. No mesmo pacote, a Rockstar corrigiu personagens que podiam ficar invisíveis."},
+  {"title":"DOIS EM UM","label":"MODELOS SOBREPOSTOS • ILUSTRAÇÃO","mode":"merge","seconds":6,"text":"Também tinha o contrário da invisibilidade: modelos de personagens apareciam fundidos. Dois bonecos pelo preço de um."},
+  {"title":"O CALOR\nTAMBÉM BUGOU","label":"DISTORÇÃO TÉRMICA • ILUSTRAÇÃO","mode":"heat","seconds":6,"text":"Até aquele ar tremendo de calor entrou na lista. A Rockstar corrigiu um problema gráfico no efeito de distorção."},
+  {"title":"CADÊ AS\nESTRELAS?","label":"NÍVEL DE PROCURADO • ILUSTRAÇÃO","mode":"stars","seconds":6,"text":"Na mesma atualização, a Rockstar corrigiu casos em que o nível de procurado era aplicado errado. E mexeu no salvamento automático."},
+  {"title":"A MISSÃO\nNÃO ANDAVA","label":"POWER PLAY • ILUSTRAÇÃO","mode":"camera","seconds":6,"text":"Teve missão travando também. Em Power Play, um erro podia impedir você de fotografar os itens do objetivo ou virar o quadro."},
+  {"title":"GUARDA\nO CELULAR","label":"BUG CORRIGIDO • ROCKSTAR GAMES","mode":"return","seconds":6,"text":"Mas minha favorita continua sendo a do celular. Num jogo cheio de perseguição, até o chão podia te dar perdido bem na hora de olhar pra tela."},
+  {"title":"CHAMADA\nPERDIDA","label":"GTA VI • ATUALIZAÇÃO DE 8 DE DEZEMBRO","mode":"end","seconds":6,"text":"Agora a Rockstar diz que corrigiu. Pode atender… que o chão não vai desligar na sua cara."}
+]

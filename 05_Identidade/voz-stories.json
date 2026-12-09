@@ -1,0 +1,12 @@
+{
+ "nome": "jonas",
+ "motor": "elevenlabs",
+ "voice_id": "wTABSOIKENuRDeLiHYDF",
+ "descricao": "Jonas — Dinâmico, animado, amigável (biblioteca ElevenLabs; escolhido e aprovado pelo usuário em 2026-12-09)",
+ "modelo": "eleven_v4",
+ "modelo_reserva": "eleven_v3",
+ "ajustes": {"stability": 0.35, "similarity_boost": 0.8},
+ "direcao": "Fale em português brasileiro, como um jovem criador de conteúdo gamer contando algo muito engraçado para um amigo. Espontâneo, animado, expressivo, pausas naturais, surpresa real; nunca locutor lendo roteiro; sem exagero.",
+ "status": "voz aprovada; ajustes finos (stability/tags) a confirmar no 1º teste com a API",
+ "data": "2026-12-09"
+}
